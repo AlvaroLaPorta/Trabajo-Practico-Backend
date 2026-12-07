@@ -1,0 +1,71 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: debate-service
+  flyway:
+    enabled: ${SPRING_FLYWAY_ENABLED:false}
+    schemas: db_debate
+    default-schema: db_debate
+    locations: classpath:db/migration-v2
+    clean-disabled: true
+    baseline-on-migrate: false
+    validate-on-migrate: true
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: never
+    properties:
+      org.quartz.scheduler.instanceName: debate-service
+      org.quartz.scheduler.instanceId: AUTO
+      org.quartz.threadPool.threadCount: 5
+      org.quartz.jobStore.isClustered: true
+      org.quartz.jobStore.clusterCheckinInterval: 15000
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+      org.quartz.jobStore.tablePrefix: db_debate.QRTZ_
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/debates}
+    username: ${DB_USERNAME:debates}
+    password: ${DB_PASSWORD:debates}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: db_debate
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8180/realms/cordoba-debates/protocol/openid-connect/certs
+          issuer-uri: http://localhost:8180/realms/cordoba-debates
+      client:
+        registration:
+          user-service:
+            provider: keycloak
+            client-id: ${APP_SECURITY_CLIENT_ID:debate-service}
+            client-secret: ${APP_SECURITY_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+        provider:
+          keycloak:
+            token-uri: ${APP_SECURITY_TOKEN_URI:http://localhost:8180/realms/cordoba-debates/protocol/openid-connect/token}
+
+debate:
+  http:
+    connect-timeout: ${SERVICE_HTTP_CONNECT_TIMEOUT:2s}
+    read-timeout: ${SERVICE_HTTP_READ_TIMEOUT:5s}
+  user-service:
+    base-url: ${CLIENTS_USER_SERVICE_URL:http://localhost:8081}
+  voting-service:
+    base-url: ${CLIENTS_VOTING_SERVICE_URL:http://localhost:8083}
+  google-places:
+    api-key: ${GOOGLE_MAPS_API_KEY:}
+  osrm:
+    base-url: ${OSRM_BASE_URL:http://localhost:5000}
+  eligibility:
+    minimum-casual-debates: ${MINIMUM_CASUAL_DEBATES:5}
+
+logging:
+  pattern:
+    level: "%5p [corr:%X{correlationId:-}]"
