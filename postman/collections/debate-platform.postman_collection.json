@@ -1,0 +1,1621 @@
+{
+  "info": {
+    "_postman_id": "b87d0f10-6aa5-456f-9314-172c844684bd",
+    "name": "Plataforma de debates — TPI",
+    "description": "Ejecutar manualmente por etapas con el entorno local seleccionado. El ciclo requiere esperar T-30, T y Quartz; renovar tokens tras las esperas. Elegir solo un tipo de creación. Leer postman/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Autenticación",
+      "item": [
+        {
+          "name": "Token - administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/cordoba-debates/protocol/openid-connect/token",
+            "description": "Repetir al vencer el token, especialmente después de las esperas de Quartz.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "debate-platform-postman"
+                },
+                {
+                  "key": "username",
+                  "value": "{{admin_username}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset('admin_token');",
+                  "pm.environment.unset('admin_sub');",
+                  "pm.test('token emitido', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const token = pm.response.json().access_token;",
+                  "  pm.test('token presente', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "  if (token) {",
+                  "    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
+                  "    pm.environment.set('admin_token', token);",
+                  "    pm.environment.set('admin_sub', payload.sub);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token - creador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/cordoba-debates/protocol/openid-connect/token",
+            "description": "Repetir al vencer el token, especialmente después de las esperas de Quartz.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "debate-platform-postman"
+                },
+                {
+                  "key": "username",
+                  "value": "{{debater_username}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{debater_password}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset('debater_token');",
+                  "pm.environment.unset('debater_sub');",
+                  "pm.test('token emitido', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const token = pm.response.json().access_token;",
+                  "  pm.test('token presente', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "  if (token) {",
+                  "    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
+                  "    pm.environment.set('debater_token', token);",
+                  "    pm.environment.set('debater_sub', payload.sub);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token - segundo debatiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/cordoba-debates/protocol/openid-connect/token",
+            "description": "Repetir al vencer el token, especialmente después de las esperas de Quartz.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "debate-platform-postman"
+                },
+                {
+                  "key": "username",
+                  "value": "{{second_debater_username}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{second_debater_password}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset('second_debater_token');",
+                  "pm.environment.unset('second_debater_sub');",
+                  "pm.test('token emitido', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const token = pm.response.json().access_token;",
+                  "  pm.test('token presente', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "  if (token) {",
+                  "    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
+                  "    pm.environment.set('second_debater_token', token);",
+                  "    pm.environment.set('second_debater_sub', payload.sub);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token - mediador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/cordoba-debates/protocol/openid-connect/token",
+            "description": "Repetir al vencer el token, especialmente después de las esperas de Quartz.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "debate-platform-postman"
+                },
+                {
+                  "key": "username",
+                  "value": "{{mediator_username}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{mediator_password}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset('mediator_token');",
+                  "pm.environment.unset('mediator_sub');",
+                  "pm.test('token emitido', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const token = pm.response.json().access_token;",
+                  "  pm.test('token presente', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "  if (token) {",
+                  "    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
+                  "    pm.environment.set('mediator_token', token);",
+                  "    pm.environment.set('mediator_sub', payload.sub);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token - votante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/cordoba-debates/protocol/openid-connect/token",
+            "description": "Repetir al vencer el token, especialmente después de las esperas de Quartz.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "debate-platform-postman"
+                },
+                {
+                  "key": "username",
+                  "value": "{{voter_username}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{voter_password}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset('voter_token');",
+                  "pm.environment.unset('voter_sub');",
+                  "pm.test('token emitido', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const token = pm.response.json().access_token;",
+                  "  pm.test('token presente', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "  if (token) {",
+                  "    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
+                  "    pm.environment.set('voter_token', token);",
+                  "    pm.environment.set('voter_sub', payload.sub);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sin token: acceso protegido rechazado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/users/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Perfiles",
+      "item": [
+        {
+          "name": "Provisionar perfil - administrador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/users/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Crea el perfil si falta y publica su estado en Redis."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provisionar perfil - creador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/users/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{debater_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Crea el perfil si falta y publica su estado en Redis."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provisionar perfil - segundo debatiente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/users/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{second_debater_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Crea el perfil si falta y publica su estado en Redis."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provisionar perfil - mediador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/users/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{mediator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Crea el perfil si falta y publica su estado en Redis."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provisionar perfil - votante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/users/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{voter_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Crea el perfil si falta y publica su estado en Redis."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Preparación",
+      "item": [
+        {
+          "name": "Listar categorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar lugares",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/places"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ruta con OSRM",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/distance?originLatitude=-31.4135&originLongitude=-64.18105&destinationLatitude=-31.416700&destinationLongitude=-64.183300",
+            "description": "Requiere OSRM preparado y en ejecución."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sin rol admin: habilitar mediador rechazado",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base_url}}/api/v1/mediators/curated/{{mediator_sub}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{debater_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Verifica que solo un administrador puede habilitar mediadores."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Habilitar mediador (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base_url}}/api/v1/mediators/curated/{{mediator_sub}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Necesario antes de configurar disponibilidad."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar mediadores habilitados (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/mediators/curated",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Configurar disponibilidad del mediador",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/mediators/me/availability",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{mediator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"intervals\":[{\"availableFrom\":\"{{availability_from}}\",\"availableUntil\":\"{{availability_until}}\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Reemplaza la disponibilidad previa del mediador de prueba. Ejecutar antes de crear la sala."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('availability_from', new Date(Date.now() - 60 * 1000).toISOString());",
+                  "pm.environment.set('availability_until', new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar mediadores disponibles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/mediators"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Autorizar lugar externo (opcional)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/places",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"googlePlaceId\":\"{{google_place_id}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Opcional: requiere GOOGLE_MAPS_API_KEY y Places API habilitada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Crear y programar",
+      "item": [
+        {
+          "name": "Crear debate presencial casual",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/debates",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{debater_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Debate Postman\",\"description\":\"Prueba local\",\"categoryId\":{{category_id}},\"placeId\":\"{{place_id}}\",\"ranked\":false,\"scheduledStart\":\"{{scheduled_start}}\",\"scheduledEnd\":\"{{scheduled_end}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Inicia en aproximadamente 65 minutos. Ejecutar la alternativa virtual en su lugar, no junto con ella."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('sala creada', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const debate = pm.response.json();",
+                  "  pm.test('tiene ID y estado inicial SOLICITADO', () => {",
+                  "    pm.expect(debate.id).to.be.a('string').and.not.empty;",
+                  "    pm.expect(debate.state).to.eql('SOLICITADO');",
+                  "  });",
+                  "  if (debate.id) pm.environment.set('debate_id', debate.id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset('debate_id');",
+                  "pm.environment.unset('session_id');",
+                  "pm.environment.set('scheduled_start', new Date(Date.now() + 65 * 60 * 1000).toISOString());",
+                  "pm.environment.set('scheduled_end', new Date(Date.now() + 125 * 60 * 1000).toISOString());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscribir segundo debatiente",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}/join",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{second_debater_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Ejecutar antes de T-30."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscripción duplicada rechazada",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}/join",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{second_debater_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Definir postura del creador",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}/stance",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{debater_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"posture\":\"La inversión pública debe priorizar educación.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar asignación del mediador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}",
+            "description": "Quartz intenta asignarlo cada 30 segundos; volver a consultar hasta obtener el mediador de prueba."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('detalle disponible', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('mediador de prueba asignado', () => pm.expect(pm.response.json().debate.mediatorSub).to.eql(pm.environment.get('mediator_sub')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Esperar PROGRAMADO",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}",
+            "description": "Quartz programa desde T-30 si hay mediador y dos debatientes. Repetir hasta que la prueba pase."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('detalle disponible', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('estado PROGRAMADO; volver a consultar si aún no llegó T-30', () => pm.expect(pm.response.json().debate.state).to.eql('PROGRAMADO'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Audiencia y asistencia",
+      "item": [
+        {
+          "name": "Inscribir votante",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/votes/debates/{{debate_id}}/subscription",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{voter_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\":\"VOTER\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Solo después de PROGRAMADO, cuando existe el snapshot en Voting."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asistencia manual - mediador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}/check-in/manual",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{mediator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"attendeeSub\":\"{{mediator_sub}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "El mediador asignado registra la asistencia; disponible en PROGRAMADO hasta T+5."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asistencia manual - creador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}/check-in/manual",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{mediator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"attendeeSub\":\"{{debater_sub}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "El mediador asignado registra la asistencia; disponible en PROGRAMADO hasta T+5."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asistencia manual - segundo debatiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}/check-in/manual",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{mediator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"attendeeSub\":\"{{second_debater_sub}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "El mediador asignado registra la asistencia; disponible en PROGRAMADO hasta T+5."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Esperar EN_CURSO",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}",
+            "description": "Después de T y de registrar todas las asistencias, esperar a Quartz. Renovar tokens vencidos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('detalle disponible', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('estado EN_CURSO', () => pm.expect(pm.response.json().debate.state).to.eql('EN_CURSO'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Votación y resultado",
+      "item": [
+        {
+          "name": "Guardar cantidad casual inicial del creador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/users/{{debater_username}}",
+            "description": "Guardar antes de finalizar para poder comprobar el resultado aplicado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset('casual_count_before');",
+                  "pm.test('perfil público disponible', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const scores = pm.response.json().scores || [];",
+                  "  const score = scores.find(s => String(s.categoryId) === String(pm.environment.get('category_id')));",
+                  "  pm.environment.set('casual_count_before', String(score ? score.casualDebatesCount : 0));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Abrir sesión de votación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}/voting-sessions",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{mediator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"durationMinutes\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Solo en EN_CURSO. La sesión cierra automáticamente después de dos minutos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('sesión abierta', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { const id = pm.response.json().id; pm.test('ID de sesión presente', () => pm.expect(id).to.be.a('string').and.not.empty); if (id) pm.environment.set('session_id', id); }"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset('session_id');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Votar al segundo debatiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/votes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{voter_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sessionId\":\"{{session_id}}\",\"voteType\":\"DEBATTER\",\"targetUserSub\":\"{{second_debater_sub}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Voto duplicado rechazado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/votes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{voter_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sessionId\":\"{{session_id}}\",\"voteType\":\"DEBATTER\",\"targetUserSub\":\"{{second_debater_sub}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ejecutar antes de que venza la sesión."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Votar al mediador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/votes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{voter_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sessionId\":\"{{session_id}}\",\"voteType\":\"MEDIATOR\",\"targetUserSub\":\"{{mediator_sub}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Calificar al mediador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/votes/debates/{{debate_id}}/mediator-rating",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{voter_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"rating\":5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Calificar antes del cierre y de la consolidación del resultado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cerrar discusión",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}/close",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{mediator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Después de votar y calificar. Quartz espera el vencimiento de la sesión para consolidar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Esperar resultado aplicado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/debates/{{debate_id}}",
+            "description": "Repetir hasta FINALIZADO: Voting cierra la sesión, Debate consolida y User aplica el resultado. Si hubo empate puede abrirse muerte súbita."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('detalle disponible', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('resultado aplicado: FINALIZADO', () => pm.expect(pm.response.json().debate.state).to.eql('FINALIZADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprobar resultado en perfil del creador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/users/{{debater_username}}",
+            "description": "Tras FINALIZADO, verifica que el contador casual aumentó respecto del valor inicial guardado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('perfil disponible', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const before = pm.environment.get('casual_count_before');",
+                  "  const score = (pm.response.json().scores || []).find(s => String(s.categoryId) === String(pm.environment.get('category_id')));",
+                  "  pm.test('resultado casual aplicado', () => {",
+                  "    pm.expect(before, 'ejecutar primero Guardar cantidad casual inicial').to.not.be.oneOf([undefined, null, '']);",
+                  "    pm.expect(score, 'puntaje de la categoría').to.exist;",
+                  "    pm.expect(score.casualDebatesCount).to.eql(Number(before) + 1);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Alternativa virtual",
+      "item": [
+        {
+          "name": "Crear debate virtual casual (alternativa)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/debates",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{debater_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Debate virtual\",\"categoryId\":{{category_id}},\"ranked\":false,\"format\":\"VIRTUAL\",\"meetingUrl\":\"https://example.org/room\",\"scheduledStart\":\"{{scheduled_start}}\",\"scheduledEnd\":\"{{scheduled_end}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Alternativa al presencial; reemplaza debate_id. Ambos compiten por los mismos horarios y actores."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('sala creada', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const debate = pm.response.json();",
+                  "  pm.test('tiene ID y estado inicial SOLICITADO', () => {",
+                  "    pm.expect(debate.id).to.be.a('string').and.not.empty;",
+                  "    pm.expect(debate.state).to.eql('SOLICITADO');",
+                  "  });",
+                  "  if (debate.id) pm.environment.set('debate_id', debate.id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset('debate_id');",
+                  "pm.environment.unset('session_id');",
+                  "pm.environment.set('scheduled_start', new Date(Date.now() + 65 * 60 * 1000).toISOString());",
+                  "pm.environment.set('scheduled_end', new Date(Date.now() + 125 * 60 * 1000).toISOString());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rechazar virtual rankeado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/debates",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{debater_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Virtual rankeado\",\"categoryId\":{{category_id}},\"ranked\":true,\"format\":\"VIRTUAL\",\"meetingUrl\":\"https://example.org/room\",\"scheduledStart\":\"{{invalid_scheduled_start}}\",\"scheduledEnd\":\"{{invalid_scheduled_end}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "La solicitud inválida usa sus propias fechas y no modifica el ID ni el horario del debate activo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('invalid_scheduled_start', new Date(Date.now() + 65 * 60 * 1000).toISOString());",
+                  "pm.environment.set('invalid_scheduled_end', new Date(Date.now() + 125 * 60 * 1000).toISOString());"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": []
+}

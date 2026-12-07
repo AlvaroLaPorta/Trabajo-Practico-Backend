@@ -1,0 +1,165 @@
+{
+  "realm": "cordoba-debates",
+  "enabled": true,
+  "displayName": "Debates Córdoba (local)",
+  "roles": {
+    "realm": [
+      { "name": "user", "description": "Cuenta de usuario" },
+      { "name": "admin", "description": "Administración del sistema" },
+      { "name": "service", "description": "Llamadas internas entre servicios" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "debate-platform-postman",
+      "name": "Postman local",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": ["http://localhost:3000/*", "https://oauth.pstmn.io/v1/callback"],
+      "webOrigins": ["+"]
+    },
+    {
+      "clientId": "debate-service",
+      "name": "Debate Service (local)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "debate-service-local-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": true
+    },
+    {
+      "clientId": "user-service",
+      "name": "User Service (local)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "user-service-local-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": true
+    },
+    {
+      "clientId": "voting-service",
+      "name": "Voting Service (local)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "voting-service-local-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": true
+    },
+    {
+    "clientId": "api-gateway",
+    "name": "API Gateway (local)",
+    "enabled": true,
+    "protocol": "openid-connect",
+    "publicClient": false,
+    "clientAuthenticatorType": "client-secret",
+    "secret": "api-gateway-local-secret",
+    "standardFlowEnabled": false,
+    "directAccessGrantsEnabled": false,
+    "serviceAccountsEnabled": true,
+    "fullScopeAllowed": true
+    }
+  ],
+  "users": [
+      {
+      "username": "local-admin",
+      "enabled": true,
+      "email": "admin@example.local",
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "Admin-local-2026!", "temporary": false }],
+      "realmRoles": ["user", "admin"]
+    },
+    {
+      "username": "debater-one",
+      "email": "debater.one@example.local",
+      "emailVerified": true,
+      "firstName": "Debater",
+      "lastName": "One",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "Debater-local-2026!", "temporary": false }],
+      "realmRoles": ["user"]
+    },
+    {
+      "username": "debater-two",
+      "email": "debater.two@example.local",
+      "emailVerified": true,
+      "firstName":"debater",
+      "lastName":"two",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "Debater-local-2026!", "temporary": false }],
+      "realmRoles": ["user"]
+    },
+    {
+      "username": "mediator-one",
+      "email": "mediator.one@example.local",
+      "emailVerified": true,
+      "firstName":"mediator",
+      "lastName":"One",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "Mediator-local-2026!", "temporary": false }],
+      "realmRoles": ["user"]
+    },
+    {
+      "username": "voter-one",
+      "email": "voter.one@example.local",
+      "firstName":"Voter",
+      "lastName":"One",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "Voter-local-2026!", "temporary": false }],
+      "realmRoles": ["user"]
+    },
+    {
+      "username": "voter-two",
+      "email": "voter.two@example.local",
+      "emailVerified": true,
+      "firstName":"Voter",
+      "lastName":"two",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "Voter-local-2026!", "temporary": false }],
+      "realmRoles": ["user"]
+    },
+    {
+      "username": "service-account-debate-service",
+      "enabled": true,
+      "serviceAccountClientId": "debate-service",
+      "realmRoles": ["service"]
+    },
+    {
+      "username": "service-account-user-service",
+      "enabled": true,
+      "serviceAccountClientId": "user-service",
+      "realmRoles": ["service"]
+    },
+    {
+      "username": "service-account-voting-service",
+      "enabled": true,
+      "serviceAccountClientId": "voting-service",
+      "realmRoles": ["service"]
+    },
+    {
+    "username": "service-account-api-gateway",
+    "enabled": true,
+    "serviceAccountClientId": "api-gateway",
+    "realmRoles": ["service"]
+    }
+  ]
+}

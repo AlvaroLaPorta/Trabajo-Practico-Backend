@@ -1,0 +1,106 @@
+﻿server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 1500ms
+      timeout: 1500ms
+      lettuce:
+        shutdown-timeout: 100ms
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://localhost:8180/realms/cordoba-debates}
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8180/realms/cordoba-debates/protocol/openid-connect/certs}
+      client:
+        registration:
+          user-service:
+            provider: keycloak
+            client-id: ${APP_SECURITY_CLIENT_ID:api-gateway}
+            client-secret: ${APP_SECURITY_CLIENT_SECRET:api-gateway-local-secret}
+            authorization-grant-type: client_credentials
+        provider:
+          keycloak:
+            token-uri: ${APP_SECURITY_TOKEN_URI:http://localhost:8180/realms/cordoba-debates/protocol/openid-connect/token}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000
+            response-timeout: 5s
+            pool:
+              type: elastic
+              max-idle-time: 15s
+              evict-in-background: 30s
+          default-filters:
+            - RemoveRequestHeader=X-Account-Status
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@clientKeyResolver}"
+                redis-rate-limiter.replenishRate: ${GATEWAY_RATE_LIMIT_REPLENISH_RATE:20}
+                redis-rate-limiter.burstCapacity: ${GATEWAY_RATE_LIMIT_BURST_CAPACITY:40}
+            - name: Retry
+              args:
+                retries: 2
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE,GATEWAY_TIMEOUT
+                methods: GET
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+                  basedOnPreviousValue: false
+          routes:
+            - id: user-openapi
+              uri: ${USER_SERVICE_URL:http://user-service:8081}
+              predicates:
+                - Path=/docs/user/**
+              filters:
+                - RewritePath=/docs/user/(?<remaining>.*), /$\{remaining}
+            - id: debate-openapi
+              uri: ${DEBATE_SERVICE_URL:http://debate-service:8082}
+              predicates:
+                - Path=/docs/debate/**
+              filters:
+                - RewritePath=/docs/debate/(?<remaining>.*), /$\{remaining}
+            - id: voting-openapi
+              uri: ${VOTING_SERVICE_URL:http://voting-service:8083}
+              predicates:
+                - Path=/docs/voting/**
+              filters:
+                - RewritePath=/docs/voting/(?<remaining>.*), /$\{remaining}
+            - id: user-service
+              uri: ${USER_SERVICE_URL:http://user-service:8081}
+              predicates:
+                - Path=/api/v1/users/**, /api/v1/rankings/**, /api/v1/admin/users/**
+            - id: debate-service
+              uri: ${DEBATE_SERVICE_URL:http://debate-service:8082}
+              predicates:
+                - Path=/api/v1/debates/**, /api/v1/places/**, /api/v1/categories/**, /api/v1/mediators/**, /api/v1/distance/**
+            - id: voting-service
+              uri: ${VOTING_SERVICE_URL:http://voting-service:8083}
+              predicates:
+                - Path=/api/v1/votes/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    urls-primary-name: Debates API
+    urls:
+      - name: Users API
+        url: /docs/user/v3/api-docs
+      - name: Debates API
+        url: /docs/debate/v3/api-docs
+      - name: Voting API
+        url: /docs/voting/v3/api-docs
